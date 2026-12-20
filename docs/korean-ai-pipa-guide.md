@@ -24,11 +24,33 @@ AI 응답이 돌아온 뒤에는 로컬 매핑 테이블을 이용해 `[인명_1
 
 ## 3단계 실무 워크플로
 
-1. **브라우저(무설치·0바이트 전송)** 또는 `promptmask-kr mask` 실행 → 치환 결과와 매핑 표 확인
-2. 치환된 텍스트만 ChatGPT·Claude에 붙여넣기 (매핑 JSON 파일은 **절대 업로드 금지**)
-3. AI 답변을 복원 칸 또는 `promptmask-kr restore`에 넣어 원본 문안 확보
+**브라우저 (무설치·로컬 처리)**
+1. 브라우저 도구에서 가명처리를 실행하고 치환 결과·매핑 표를 검토한 뒤 **`매핑 JSON 로컬 저장`**으로 PC에 내려받습니다. (매핑 JSON에는 원본 개인정보가 평문으로 담기므로 AI에 업로드하지 말고 안전하게 보관·사용 후 삭제하세요.)
+2. 치환된 텍스트만 ChatGPT·Claude에 붙여넣습니다.
+3. 브라우저 탭을 닫았다 다시 열어도 **`저장한 매핑 JSON 불러오기`**로 파일을 직접 불러온 뒤 AI 답변을 복원 칸에 넣어 원본 문안을 확보합니다.
 
-## 브라우저 도구와 Python CLI
+**Python CLI (`MIT`, 외부 의존성 0개)**
+1. `promptmask-kr mask --input doc.txt --map-out map.json`으로 가명화 텍스트와 평문 매핑 파일(`chmod 600`)을 생성합니다.
+2. 치환된 텍스트만 외부 AI에 입력하고, 매핑 파일은 로컬에 안전하게 보관·사용 후 삭제합니다.
+3. `promptmask-kr restore --input reply.txt --map map.json`으로 원본 문안을 복원합니다.
+
+## ChatGPT·Claude 학습 제외(Data Controls)·임시 채팅 설정 vs 로컬 가역 가명처리
+
+ChatGPT·Claude의 **학습 제외(Data Controls / "모두를 위한 모델 개선" 해제)** 또는 **임시 채팅(Temporary Chat)** 설정은 프롬프트가 *향후 모델 학습*에 쓰이는 것을 막아 줄 뿐, **외부 네트워크 전송 자체를 막아 주지 않습니다**. 원본 식별자는 여전히 사내 PC를 떠나 외부 클라우드 서버로 전송되며, 임시 보안·남용 모니터링 로그 등 보관 범위는 제공사·요금제·계정 설정에 따라 달라집니다.
+
+PromptMask KR의 마스킹·복원 처리는 로컬 브라우저/PC에서만 수행됩니다(외부 전송 0바이트). 다만 외부 AI 서비스에 입력한 **치환 텍스트는 해당 서비스로 전송**되며, 미탐지 개인정보와 문맥상 재식별 가능성은 전송 전에 반드시 직접 확인해야 합니다.
+
+| 보호 수단 | 모델 학습 제외 | 외부 전송 전 원본 식별자 치환 | 문맥 유지·원본 복원 |
+| --- | --- | --- | --- |
+| **학습 제외(Data Controls)·임시 채팅** | 지원 | 미지원 (원본 전송) | 해당 없음 |
+| **`***` 단방향 마스킹** | 해당 없음 | 지원 (규칙/수동 범위 내) | 문맥 손실·수동 재작성 |
+| **PromptMask KR (로컬 가역 가명처리)** | 해당 없음 | **지원 (로컬 처리, 전송 전 직접 검토 필요)** | **`[인명_1]` 유지 + 저장한 매핑 JSON을 직접 불러와 복원** |
+
+실무에서는 **학습 제외(Data Controls)·임시 채팅 설정**과 **PromptMask KR 로컬 가역 가명처리**를 함께 적용하는 것을 권장합니다.
+
+## 브라우저 도구·Python CLI 및 파일럿 문의
 
 - 무설치 브라우저 체험: https://allworksai.com/products/promptmask-kr/
 - Python CLI (`MIT`, 외부 의존성 0개): `https://github.com/AllWorksAI/promptmask-kr`
+- **현재 미판매 (Not on sale yet)**: 브라우저 도구와 단일 텍스트 Python CLI는 무료 MIT로 바로 이용할 수 있으며, 오프라인 일괄 문서(XLSX/CSV/DOCX) 볼트 등 Pro 라이선스는 계획 중(미판매)입니다.
+- 파일럿·도입 문의: [이메일 문의 (`content@allworksai.com`)](mailto:content@allworksai.com?subject=%5BPromptMask%20KR%5D%20%ED%8C%8C%EC%9D%BC%EB%9F%BF%C2%B7%EB%8F%84%EC%9E%85%20%EB%AC%B8%EC%9D%98) (GitHub 계정 불필요) 또는 [GitHub Issue Forms](https://github.com/AllWorksAI/promptmask-kr/issues/new/choose)

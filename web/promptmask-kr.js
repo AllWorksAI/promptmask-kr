@@ -484,10 +484,127 @@
       '주소지: 경기도 성남시 분당구 판교역로 235, 7층 702호'
   };
 
+  var MAX_MAPPING_JSON_BYTES = 2 * 1024 * 1024;
+  var MAX_MAPPING_ENTRIES = 10000;
+  var SUPPORTED_MAPPING_SCHEMA = 'promptmask-kr-map/v1';
+  var FORBIDDEN_MAPPING_KEYS = ['__proto__', 'constructor', 'prototype'];
+
+  function utf8ByteLength(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(str).length;
+    }
+    var bytes = 0;
+    for (var i = 0; i < str.length; i += 1) {
+      var code = str.charCodeAt(i);
+      if (code <= 0x7f) {
+        bytes += 1;
+      } else if (code <= 0x7ff) {
+        bytes += 2;
+      } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+        var next = str.charCodeAt(i + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          bytes += 4;
+          i += 1;
+        } else {
+          bytes += 3;
+        }
+      } else {
+        bytes += 3;
+      }
+    }
+    return bytes;
+  }
+
+  function isPlainObject(val) {
+    return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+  }
+
+  function parseMappingJson(jsonText) {
+    if (typeof jsonText !== 'string') {
+      throw new Error('매핑 파일이 비어 있거나 2MB를 초과합니다.');
+    }
+    var rawBytes = utf8ByteLength(jsonText);
+    var cleaned = jsonText.replace(/^\uFEFF/, '').trim();
+    if (!cleaned || rawBytes > MAX_MAPPING_JSON_BYTES) {
+      throw new Error('매핑 파일이 비어 있거나 2MB를 초과합니다.');
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch (_err) {
+      throw new Error('유효한 JSON 형식이 아닙니다.');
+    }
+    if (!isPlainObject(parsed)) {
+      throw new Error('매핑 파일은 JSON 객체여야 합니다.');
+    }
+    var hasSchema = Object.prototype.hasOwnProperty.call(parsed, 'schema');
+    var hasMapping = Object.prototype.hasOwnProperty.call(parsed, 'mapping');
+    var src;
+    if (hasSchema) {
+      if (parsed.schema !== SUPPORTED_MAPPING_SCHEMA) {
+        throw new Error('지원하지 않는 매핑 파일 스키마입니다.');
+      }
+      if (!hasMapping || !isPlainObject(parsed.mapping)) {
+        throw new Error('매핑 객체(mapping)를 찾을 수 없습니다.');
+      }
+      src = parsed.mapping;
+    } else if (hasMapping) {
+      if (!isPlainObject(parsed.mapping)) {
+        throw new Error('매핑 객체(mapping) 형식이 올바르지 않습니다.');
+      }
+      src = parsed.mapping;
+    } else {
+      src = parsed;
+    }
+
+    var clean = Object.create(null);
+    var counts = {};
+    var keys = Object.keys(src);
+    if (keys.length === 0) {
+      throw new Error('불러올 치환 항목이 없습니다.');
+    }
+    if (keys.length > MAX_MAPPING_ENTRIES) {
+      throw new Error('매핑 항목이 너무 많습니다 (최대 ' + MAX_MAPPING_ENTRIES + '건).');
+    }
+    for (var i = 0; i < keys.length; i += 1) {
+      var rawKey = keys[i];
+      var trimmedKey = String(rawKey).trim();
+      if (
+        FORBIDDEN_MAPPING_KEYS.indexOf(rawKey) >= 0 ||
+        FORBIDDEN_MAPPING_KEYS.indexOf(trimmedKey) >= 0
+      ) {
+        throw new Error('허용되지 않는 키가 포함되어 있습니다.');
+      }
+      if (!trimmedKey) {
+        throw new Error('유효하지 않은 토큰 키가 포함되어 있습니다.');
+      }
+      if (Object.prototype.hasOwnProperty.call(clean, trimmedKey)) {
+        throw new Error('중복된 토큰 키가 포함되어 있습니다.');
+      }
+      var val = src[rawKey];
+      if (typeof val !== 'string') {
+        throw new Error('매핑 값은 모두 문자열이어야 합니다.');
+      }
+      clean[trimmedKey] = val;
+      var m = trimmedKey.match(VARIANT_TOKEN_EXACT_RE);
+      var cat = m && Object.prototype.hasOwnProperty.call(LABEL_TO_CATEGORY, m[1])
+        ? LABEL_TO_CATEGORY[m[1]]
+        : 'CUSTOM';
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+
+    return {
+      mapping: clean,
+      counts: counts,
+      total_entries: keys.length
+    };
+  }
+
   var api = {
     detectEntities: detectEntities,
     maskText: maskText,
     restoreText: restoreText,
+    parseMappingJson: parseMappingJson,
     SAMPLES: SAMPLES
   };
 
@@ -516,11 +633,27 @@
     var copyRestoredBtn = document.getElementById('pmkr-btn-copy-restored');
     var clearBtn = document.getElementById('pmkr-btn-clear');
     var dlMapBtn = document.getElementById('pmkr-btn-dl-map');
+    var loadMapBtn = document.getElementById('pmkr-btn-load-map');
+    var loadMapInput = document.getElementById('pmkr-input-map');
     var sampleBtns = document.querySelectorAll('[data-pmkr-sample]');
 
     if (!inputEl || !maskedEl || !maskBtn) return;
 
-    var currentMapping = {};
+    var currentMapping = Object.create(null);
+    var mapLoadSeq = 0;
+    var activeMapReader = null;
+
+    function cancelPendingMapLoad() {
+      mapLoadSeq += 1;
+      if (activeMapReader) {
+        try {
+          activeMapReader.abort();
+        } catch (_err) {
+          // Ignore abort errors on completed readers.
+        }
+        activeMapReader = null;
+      }
+    }
 
     function renderMapping(mapping, counts, total) {
       if (statsEl) {
@@ -556,6 +689,7 @@
     }
 
     function runMask() {
+      cancelPendingMapLoad();
       var glossary = glossaryEl && glossaryEl.value
         ? glossaryEl.value.split(/[,\n]+/).map(function (s) { return s.trim(); }).filter(Boolean)
         : [];
@@ -618,13 +752,14 @@
 
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {
+        cancelPendingMapLoad();
         inputEl.value = '';
         maskedEl.value = '';
         if (aiEl) aiEl.value = '';
         if (restoredEl) restoredEl.value = '';
         if (glossaryEl) glossaryEl.value = '';
-        currentMapping = {};
-        renderMapping({}, {}, 0);
+        currentMapping = Object.create(null);
+        renderMapping(currentMapping, {}, 0);
         if (restoreStatusEl) restoreStatusEl.textContent = '';
       });
     }
@@ -641,6 +776,71 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    }
+
+    if (loadMapBtn && loadMapInput) {
+      loadMapBtn.addEventListener('click', function () {
+        loadMapInput.value = '';
+        loadMapInput.click();
+      });
+      loadMapInput.addEventListener('change', function () {
+        cancelPendingMapLoad();
+        var file = loadMapInput.files && loadMapInput.files[0];
+        if (!file) return;
+        if (file.name && !/\.json$/i.test(file.name) && file.type && file.type !== 'application/json') {
+          if (restoreStatusEl) {
+            restoreStatusEl.textContent = '매핑 불러오기 실패: JSON(.json) 파일을 선택해 주세요.';
+          }
+          return;
+        }
+        if (file.size === 0 || file.size > MAX_MAPPING_JSON_BYTES) {
+          if (restoreStatusEl) {
+            restoreStatusEl.textContent = '매핑 불러오기 실패: 파일이 비어 있거나 2MB를 초과합니다.';
+          }
+          return;
+        }
+        if (typeof FileReader === 'undefined') {
+          if (restoreStatusEl) {
+            restoreStatusEl.textContent = '매핑 불러오기 실패: 이 브라우저는 로컬 파일 읽기를 지원하지 않습니다.';
+          }
+          return;
+        }
+        var seq = mapLoadSeq;
+        var reader = new FileReader();
+        activeMapReader = reader;
+        reader.onload = function () {
+          if (seq !== mapLoadSeq) return;
+          activeMapReader = null;
+          try {
+            var parsed = parseMappingJson(String(reader.result || ''));
+            currentMapping = parsed.mapping;
+            renderMapping(parsed.mapping, parsed.counts, parsed.total_entries);
+            if (aiEl && aiEl.value.trim()) {
+              runRestore();
+              if (restoreStatusEl) {
+                restoreStatusEl.textContent += ' · 매핑 JSON ' + parsed.total_entries + '건 불러옴';
+              }
+            } else if (restoreStatusEl) {
+              restoreStatusEl.textContent = '매핑 JSON 불러오기 완료: ' + parsed.total_entries + '개 토큰 준비됨 (AI 응답을 붙여넣고 원본으로 복원을 누르세요)';
+            }
+          } catch (err) {
+            if (restoreStatusEl) {
+              restoreStatusEl.textContent = '매핑 불러오기 실패: ' + (err && err.message ? err.message : '파일 형식 오류');
+            }
+          }
+        };
+        reader.onerror = function () {
+          if (seq !== mapLoadSeq) return;
+          activeMapReader = null;
+          if (restoreStatusEl) {
+            restoreStatusEl.textContent = '매핑 불러오기 실패: 로컬 파일을 읽을 수 없습니다.';
+          }
+        };
+        reader.onabort = function () {
+          if (activeMapReader === reader) activeMapReader = null;
+        };
+        reader.readAsText(file, 'utf-8');
       });
     }
 
