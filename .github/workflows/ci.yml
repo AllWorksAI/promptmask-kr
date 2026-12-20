@@ -34,4 +34,4 @@ jobs:
           /tmp/venv/bin/pip install /tmp/dist/*.whl
           /tmp/venv/bin/promptmask-kr --version
           /tmp/venv/bin/promptmask-kr mask --text "담당자: 김민준 팀장님 (010-1234-5678, 220-81-62517)"
-          /tmp/venv/bin/promptmask-kr license --json; test $? -eq 3
+          rc=0; /tmp/venv/bin/promptmask-kr license --json || rc=$?; test "$rc" -eq 3
