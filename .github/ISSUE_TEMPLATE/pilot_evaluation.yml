@@ -1,0 +1,22 @@
+name: Pilot Evaluation / Feature Request
+description: Request a synthetic sample evaluation, custom glossary workflow, or team batch vault pilot inquiry.
+labels: ["pilot"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PromptMask KR Pro is currently **not on sale yet** (no instant checkout). Free browser tool and MIT CLI are available today.
+        Please do **not** attach real customer or employee documents.
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Document workflow you want to protect
+      description: e.g., contract review, CS consultation logs, HR spreadsheets (XLSX/DOCX/CSV)
+    validations:
+      required: true
+  - type: textarea
+    id: entities
+    attributes:
+      label: Entity types or glossary terms needed
+    validations:
+      required: false

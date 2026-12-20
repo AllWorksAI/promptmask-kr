@@ -1,0 +1,33 @@
+name: Bug Report / False Positive / Missed PII
+description: Report a detection miss, false positive, restoration issue, or CLI bug using synthetic examples only.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do NOT paste real personal information (RRN, phone numbers, names, bank accounts).** Use synthetic examples only.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Browser web tool (allworksai.com/products/promptmask-kr/)
+        - Python CLI (mask / restore / inspect)
+        - Korean PII detector (RRN/FRN/BRN/CRN/Phone/Account/Address/Name)
+        - Office batch vault (CSV / XLSX / DOCX)
+        - Documentation / Guide
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Synthetic reproduction input
+      description: Replace all real entities with fictional values before submitting.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual output
+    validations:
+      required: true

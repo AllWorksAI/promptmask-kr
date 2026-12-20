@@ -1,0 +1,44 @@
+slug: promptmask-kr
+name: PromptMask KR
+version: "0.1.0"
+product_format: browser_web_tool_and_python_cli
+cli_entrypoints:
+  promptmask-kr: promptmask_kr.cli:main
+smoke_commands:
+  - ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"]
+sales_contract:
+  product_type: open_core_cli_and_browser_tool
+  license:
+    method: command
+    issue: ["python3", "tools/issue_license.py"]
+    key_file: promptmask_kr_license_ed25519.seed
+    offline: true
+  plans:
+    - {id: solo_annual, price_minor: 3900, currency: USD, billing_interval: year, term_days: 365, entitlement: {seats: 1, batch_vault: true, audit_report: false}}
+    - {id: team_annual, price_minor: 12900, currency: USD, billing_interval: year, term_days: 365, entitlement: {seats: 10, batch_vault: true, audit_report: true}}
+  delivery:
+    method: license_and_archive
+    instructions: "Save the PMKR1 offline Ed25519 license token to a local file and pass it with --license to batch-mask, batch-restore, audit-report, or license."
+  activation:
+    command: ["promptmask-kr", "license", "--license", "{license_file}", "--json"]
+    stdout_contains: "\"valid\": true"
+    without_license_command: ["promptmask-kr", "license", "--json"]
+  policy:
+    updates: during_term
+distribution:
+  repository: https://github.com/AllWorksAI/promptmask-kr
+  install: |
+    # Zero-install browser tool (0-byte network):
+    # Open https://allworksai.com/products/promptmask-kr/
+
+    # Or install Python CLI (zero dependencies, Python 3.10+)
+    pip install https://github.com/AllWorksAI/promptmask-kr/releases/download/v0.1.0/promptmask_kr-0.1.0-py3-none-any.whl
+    promptmask-kr mask --text "담당자: 김민준 팀장님 (010-1234-5678, 220-81-62517)" --map-out map.json
+  example: https://github.com/AllWorksAI/promptmask-kr/blob/v0.1.0/examples/sample-walkthrough.md
+  license: MIT core (browser tool + single-text CLI free forever); planned offline Ed25519 Pro license (not on sale yet)
+landing:
+  outcome: "ChatGPT·Claude에 계약서·상담록·인사/정산 문서를 넣기 전 주민번호·사업자번호·성명·연락처·계좌·주소를 서버 전송 0바이트로 가역 토큰([인명_1]) 치환하고, AI 응답을 원본으로 즉시 복원합니다."
+  problem: "외부 생성형 AI에 업무 문서를 그대로 붙여넣으면 개인정보보호법 제24조의2(고유식별정보)·사내 보안 규정 위반 위험이 커집니다. 반대로 *** 같은 단방향 마스킹은 인물·거래처 관계를 깨뜨리고 AI 답변을 다시 원본 문서로 되돌릴 수 없습니다."
+  why: "외부 서버 전송 0바이트로 브라우저·로컬 PC에서만 동작하며, 한국 국세청 사업자번호 체크섬·주민/외국인등록번호 날짜/체크섬·은행 계좌·도로명 주소·성명+직함 맥락을 감지해 같은 인물은 항상 같은 토큰([인명_1])으로 유지하고 복원합니다."
+  scope: "무료 MIT: 브라우저 즉시 체험 웹 도구 + Python 단일 텍스트/파일 가명화·복원 CLI(promptmask-kr mask/restore/inspect). 계획된 오프라인 Ed25519 Pro(현재 미판매): XLSX·CSV·DOCX 일괄 가역 볼트·암호화 봉인·팀용 비식별 감사 요약 보고서."
+  audience: "ChatGPT·Claude를 업무에 활용하는 한국 일반 실무자·법무/인사/정산/CS 담당자·중소기업 팀"

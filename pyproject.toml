@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptmask-kr"
+version = "0.1.0"
+description = "Zero-network reversible Korean & global PII pseudonymizer and restorer for ChatGPT/Claude prompts (Browser + MIT Python CLI)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "AllWorksAI", email = "content@allworksai.com"}]
+keywords = ["pii", "pseudonymization", "korean", "pipa", "chatgpt", "claude", "privacy", "masking", "reversible"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Text Processing",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://allworksai.com/products/promptmask-kr/"
+Repository = "https://github.com/AllWorksAI/promptmask-kr"
+Documentation = "https://allworksai.com/products/promptmask-kr/guide"
+Issues = "https://github.com/AllWorksAI/promptmask-kr/issues"
+
+[project.scripts]
+promptmask-kr = "promptmask_kr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
