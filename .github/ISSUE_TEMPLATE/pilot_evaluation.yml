@@ -1,16 +1,20 @@
-name: Pilot Evaluation / Feature Request
-description: Request a synthetic sample evaluation, custom glossary workflow, or team batch vault pilot inquiry.
+name: Pro Questions, Feature Requests & Team Evaluation
+description: Ask a Pro question, request a feature, or inquire about evaluating Team ($129/yr).
 labels: ["pilot"]
 body:
   - type: markdown
     attributes:
       value: |
-        PromptMask KR Pro is currently **not on sale yet** (no instant checkout). Free browser tool and MIT CLI are available today.
+        **Pro Solo ($39/yr, 1 seat)** is available now via [Polar instant checkout on the product page](https://allworksai.com/products/promptmask-kr/). You'll automatically receive an Ed25519-signed offline license after checkout. Purchases come with a 14-day refund guarantee.
+
+        Use this form for Pro questions, feature requests, or Team evaluation inquiries.
+        **Team ($129/yr, up to 10 seats)** is not on sale yet. The browser tool and single-text MIT CLI remain free forever.
+
         Please do **not** attach real customer or employee documents.
   - type: textarea
     id: workflow
     attributes:
-      label: Document workflow you want to protect
+      label: Your question, feature request, or document workflow
       description: e.g., contract review, CS consultation logs, HR spreadsheets (XLSX/DOCX/CSV)
     validations:
       required: true

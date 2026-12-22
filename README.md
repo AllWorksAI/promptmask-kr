@@ -6,8 +6,10 @@ ChatGPT·Claude에 계약서·상담록·인사/정산 문서를 입력하기 �
 
 - **무설치 브라우저 체험 (0-byte network)**: https://allworksai.com/products/promptmask-kr/
 - **실무 운영 가이드 (PIPA §24-2 / §28-2)**: https://allworksai.com/products/promptmask-kr/guide
-- **MIT Core (무료)**: 브라우저 즉시 체험 웹 도구 + Python 단일 텍스트/파일 CLI (`mask`, `restore`, `inspect`)
-- **Planned Offline Ed25519 Pro (현재 미판매 · 즉시 결제 없음)**: XLSX·CSV·DOCX·JSONL 일괄 가역 볼트 (`batch-mask`, `batch-restore`), PBKDF2-HMAC-SHA256 볼트 봉인, 팀용 비식별 감사 요약 보고서 (`audit-report`)
+- **MIT Core (평생 무료)**: 브라우저 도구 + Python 단일 텍스트/파일 CLI (`mask`, `restore`, `inspect`)
+- **Pro Solo (연 $39, 1인)**: [Polar 즉시 결제](https://allworksai.com/products/promptmask-kr/) 후 Ed25519 서명 오프라인 라이선스가 자동 발급됩니다. 14일 환불을 보장합니다.
+- **오프라인 일괄 처리**: Pro Solo는 XLSX·CSV·DOCX·JSONL 일괄 가역 볼트(`batch-mask`, `batch-restore`)와 PBKDF2-HMAC-SHA256 볼트 봉인을 지원합니다.
+- **Team (연 $129, 최대 10인, 현재 미판매)**: 공유 용어집과 개인정보가 포함되지 않는 PIPA 감사 요약 보고서(`audit-report`)를 제공할 예정입니다. [Team 도입 문의](mailto:content@allworksai.com)
 - **외부 런타임 의존성 0개**: Python 3.10+ 표준 라이브러리만 사용, 텔레메트리 없음
 
 ## What It Detects (Checksum-Verified)
@@ -62,9 +64,13 @@ promptmask-kr restore --text "[인명 1] 팀장님께 회신합니다 ([사업�
 promptmask-kr inspect --input examples/sample-walkthrough.md --json
 ```
 
-### 4. Planned Pro Batch Vault Commands (Offline Ed25519 License Required)
+### 4. Pro Batch Vault Commands (Offline Ed25519 License Required)
 
-> **Not on sale yet.** Planned pricing: Solo Annual `$39/yr`, Team Annual `$129/yr` (no instant checkout). Free browser tool and MIT single-text CLI work today with no license.
+> **Pro Solo ($39/yr, 1 seat)** is available now via [Polar instant checkout](https://allworksai.com/products/promptmask-kr/). You'll automatically receive an Ed25519-signed offline license after checkout. Purchases come with a 14-day refund guarantee.
+>
+> **Team ($129/yr, up to 10 seats)** is not on sale yet. The shared glossary and PIPA audit summary with no raw PII (`audit-report`) are Team features. [Ask about Team](mailto:content@allworksai.com).
+>
+> The zero-network browser tool and single-text Python CLI (`mask`, `restore`, `inspect`) remain free forever under MIT. Neither requires a Pro license.
 
 ```bash
 promptmask-kr license --json
@@ -82,7 +88,7 @@ promptmask-kr audit-report --license team.license --vault vault.json --passphras
 - **Local mapping security**: Keep `map.json` / `vault.json` on your local device (`chmod 600` is applied automatically by the CLI). Do not upload the mapping file to external AI services.
 - **MIT open-core honesty**: Because the source is MIT-licensed, offline Ed25519 license verification proves a license token was issued by AllWorksAI; it is not DRM.
 
-## Feedback & Pilot Inquiries
+## Feedback, Pro Questions & Team Inquiries
 
-- Bug reports (synthetic examples only): [GitHub Issue Forms](https://github.com/AllWorksAI/promptmask-kr/issues/new/choose)
-- Pilot / evaluation inquiries: `content@allworksai.com`
+- Use [GitHub Issue Forms](https://github.com/AllWorksAI/promptmask-kr/issues/new/choose) for bug reports, Pro questions, feature requests, or Team evaluation inquiries. Use synthetic examples only.
+- For private inquiries, email [content@allworksai.com](mailto:content@allworksai.com).
