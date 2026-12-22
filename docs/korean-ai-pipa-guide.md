@@ -48,9 +48,9 @@ PromptMask KR의 마스킹·복원 처리는 로컬 브라우저/PC에서만 수
 
 실무에서는 **학습 제외(Data Controls)·임시 채팅 설정**과 **PromptMask KR 로컬 가역 가명처리**를 함께 적용하는 것을 권장합니다.
 
-## 브라우저 도구·Python CLI 및 파일럿 문의
+## 무료 브라우저 도구·Python CLI, Pro Solo 결제 및 Team 도입 문의
 
-- 무설치 브라우저 체험: https://allworksai.com/products/promptmask-kr/
-- Python CLI (`MIT`, 외부 의존성 0개): `https://github.com/AllWorksAI/promptmask-kr`
-- **현재 미판매 (Not on sale yet)**: 브라우저 도구와 단일 텍스트 Python CLI는 무료 MIT로 바로 이용할 수 있으며, 오프라인 일괄 문서(XLSX/CSV/DOCX) 볼트 등 Pro 라이선스는 계획 중(미판매)입니다.
-- 파일럿·도입 문의: [이메일 문의 (`content@allworksai.com`)](mailto:content@allworksai.com?subject=%5BPromptMask%20KR%5D%20%ED%8C%8C%EC%9D%BC%EB%9F%BF%C2%B7%EB%8F%84%EC%9E%85%20%EB%AC%B8%EC%9D%98) (GitHub 계정 불필요) 또는 [GitHub Issue Forms](https://github.com/AllWorksAI/promptmask-kr/issues/new/choose)
+- **MIT (평생 무료)**: [무설치 브라우저 도구](https://allworksai.com/products/promptmask-kr/)와 [단일 텍스트 Python CLI](https://github.com/AllWorksAI/promptmask-kr) (`mask`, `restore`, `inspect`)는 외부 전송 없이 무료로 계속 사용할 수 있습니다.
+- **Pro Solo (연 $39, 1인)**: 지금 [제품 페이지에서 Polar로 즉시 결제](https://allworksai.com/products/promptmask-kr/)할 수 있습니다. 결제 후 Ed25519 서명 오프라인 라이선스가 자동 발급되며, 14일 환불을 보장합니다. XLSX·CSV·DOCX·JSONL 문서를 오프라인 볼트로 일괄 처리할 수 있습니다.
+- **Team (연 $129, 최대 10인, 현재 미판매)**: 공유 용어집과 개인정보가 포함되지 않는 PIPA 감사 요약 보고서를 제공할 예정입니다.
+- Pro 관련 질문 및 Team 도입 문의: [이메일 문의 (`content@allworksai.com`)](mailto:content@allworksai.com?subject=%5BPromptMask%20KR%5D%20%ED%8C%8C%EC%9D%BC%EB%9F%BF%C2%B7%EB%8F%84%EC%9E%85%20%EB%AC%B8%EC%9D%98) (GitHub 계정 불필요) 또는 [GitHub Issue Forms](https://github.com/AllWorksAI/promptmask-kr/issues/new/choose)
